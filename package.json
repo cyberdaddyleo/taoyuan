@@ -1,0 +1,16 @@
+{
+  "name": "xiaotaoyuan",
+  "version": "1.0.0",
+  "description": "小桃源 · 造园 —— 青绿山水画风的中式园林建造小游戏（three.js）",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

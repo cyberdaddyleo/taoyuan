@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>小桃源 · 造园</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 安静、雅致，像翻开一页青绿山水册页
+IDEA: 一方浮在云上的园林盆景，界面是宣纸签条与朱红印章
+PICTURE: 全屏三维园子本身，工笔描边 + 宣纸纹理
+COLOUR and TYPE: 宣纸 #f3ecd9 / 墨 #2f3a37 / 石绿 #3f8f7f / 朱砂印 #b8392b；马善政毛笔楷书 + 站酷小薇
+LAYOUT: 画面满铺；左上题签印章，右上时令，底部工具匣，手机端横向滑动
+*/
+:root{--paper:#f3ecd9;--paper2:#fbf7ec;--ink:#2f3a37;--ink2:#5b6661;--jade:#3f8f7f;--seal:#b8392b;--line:rgba(47,58,55,.26);--night:0;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#efe6d0;color:var(--ink);font:16px/1.5 "ZCOOL XiaoWei","Songti SC","STSong","Noto Serif SC",serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;touch-action:none}
+.panel{background:rgba(251,247,236,.94);border:1px solid var(--line);box-shadow:0 8px 28px rgba(38,48,44,.16),inset 0 0 0 3px rgba(251,247,236,.6)}
+.hud{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));display:flex;align-items:center;gap:12px;z-index:5}
+.seal{width:52px;height:52px;background:var(--seal);color:#f8ead8;border-radius:6px;display:grid;place-items:center;font:22px/1 "Ma Shan Zheng","STKaiti","KaiTi",serif;letter-spacing:0;box-shadow:inset 0 0 0 3px var(--seal),inset 0 0 0 5px #f2dccb,0 4px 12px rgba(150,40,30,.3);writing-mode:vertical-rl;padding:4px}
+.seal:hover{transform:rotate(-3deg)}
+.title h1{margin:0;font:34px/1 "Ma Shan Zheng","STKaiti","KaiTi",serif;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.title p{margin:4px 0 0;font-size:13px;color:var(--ink2);letter-spacing:.2em}
+#topbar{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;z-index:8}
+#topbar button{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:20px/1 "Ma Shan Zheng","STKaiti",serif}
+#topbar button:hover{background:rgba(63,143,127,.1)}
+#topbar svg,#viewctl svg{width:23px;height:23px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#topbar button.off{opacity:.38}
+#topbar .sep{width:1px;height:24px;background:var(--line);margin:0 3px}
+#seasonBtn{color:var(--jade)}
+#wxBtn{color:#3d6f8e}
+#viewctl{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(158px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:14px;z-index:8}
+#viewctl button{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+#viewctl button:hover{background:rgba(63,143,127,.1)}
+#viewctl button.on{background:#edf3ea;box-shadow:inset 0 0 0 1px rgba(63,143,127,.6)}
+#viewctl button.on svg{stroke:#1f5f53}
+#dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(940px,calc(100vw - 16px));z-index:5;pointer-events:none}
+#dock .tab,#dock #brush,#dock .tray{pointer-events:auto}
+.tabrow{pointer-events:none}
+#tabs{pointer-events:auto;width:max-content;max-width:100%}
+.tabrow{display:flex;align-items:flex-end;gap:3px;padding:0 12px}
+#tabs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar,#items::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:40px;padding:7px 15px 6px;font-size:17px;color:var(--ink2);background:rgba(243,236,217,.9);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;margin-bottom:-1px}
+.tab.on{background:var(--paper2);color:var(--ink);box-shadow:inset 0 3px 0 var(--jade);position:relative;z-index:1}
+.tab.chaos{color:#9a3a2c}
+.tab.chaos.on{box-shadow:inset 0 3px 0 var(--seal)}
+#brush{margin-left:auto;display:none;align-items:center;gap:2px;padding:2px 4px;margin-bottom:5px;border-radius:12px;font-size:14px;color:var(--ink2)}
+#brush.show{display:flex}
+#brush button{width:36px;height:36px;border-radius:8px;font-size:22px;line-height:1}
+#brush b{min-width:16px;text-align:center;font-weight:400;color:var(--ink);font-size:17px}
+.tray{border-radius:16px;padding:7px}
+#items{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+.item{flex:none;scroll-snap-align:start;width:70px;height:80px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid transparent;transition:background .15s,transform .15s}
+.item:hover{background:rgba(63,143,127,.07)}
+.item:active{transform:scale(.95)}
+.item img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(40,50,45,.12));-webkit-user-drag:none;user-drag:none}
+.item>*,#topbar button>*,#viewctl button>*{pointer-events:none}
+.item svg{width:30px;height:30px;margin:12px 0 12px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.item span{font-size:13.5px;line-height:1.1;color:var(--ink)}
+.item.on{background:#edf3ea;border-color:rgba(63,143,127,.6);box-shadow:inset 0 0 0 1px rgba(63,143,127,.45)}
+.item.on span{color:#1f5f53}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:min(560px,calc(100vw - 32px));padding:9px 18px;border-radius:999px;background:rgba(251,247,236,.96);border:1px solid var(--line);font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:6;box-shadow:0 6px 20px rgba(38,48,44,.15)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#choose{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translate(-50%,-10px);display:flex;align-items:center;gap:8px;padding:7px 7px 7px 18px;border-radius:999px;z-index:6;opacity:0;visibility:hidden;transition:opacity .35s,transform .35s,visibility .35s;white-space:nowrap}
+#choose.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#choose span{font-size:16px;margin-right:4px}
+#choose .btn{min-height:42px;padding:8px 18px;font-size:16px;display:inline-flex;align-items:center;gap:6px}
+#choose svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.flying #choose{display:none}
+.credit{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));font:11px/1 "ZCOOL XiaoWei",serif;letter-spacing:.08em;color:rgba(47,58,55,.55);z-index:3;pointer-events:none}
+#flyExit{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;padding:12px 26px;border-radius:999px;font-size:17px;z-index:6}
+.flying #flyExit{display:block}
+.flying #dock,.flying #viewctl,.flying #topbar{display:none}
+.immersive .title,.immersive #dock,.immersive #viewctl,.immersive .credit,.immersive #choose{display:none}
+#fsBtn.on{background:#edf3ea}
+/* 菜单 */
+#menu{position:fixed;inset:0;z-index:8;display:none}
+#menu.on{display:block}
+#menu .sheet{position:absolute;top:calc(74px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));width:240px;border-radius:14px;padding:8px}
+#menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;border-radius:10px;font-size:16px;text-align:left}
+#menu button:hover{background:rgba(63,143,127,.09)}
+#menu small{display:block;color:var(--ink2);font-size:12.5px}
+/* 弹层 */
+.modal{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:rgba(40,48,45,.35);padding:16px}
+.modal.on{display:grid}
+.modal .card{border-radius:18px;padding:22px 22px 18px;max-width:560px;width:100%;max-height:calc(100vh - 40px);overflow:auto;touch-action:pan-y}
+.modal h2{margin:0 0 10px;font:28px/1.1 "Ma Shan Zheng","STKaiti",serif}
+.modal dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0 0 14px;font-size:15px}
+.modal dt{color:var(--jade)}
+.modal dd{margin:0;color:var(--ink)}
+.btn{min-height:44px;padding:10px 22px;border-radius:999px;font-size:17px;border:1px solid var(--line);background:var(--paper2)}
+.btn.primary{background:var(--ink);color:#f6efdd;border-color:var(--ink)}
+.btn.primary:hover{background:#1f5f53}
+#shotImg{width:100%;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px}
+/* 开场 */
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 46%,rgba(243,236,217,.72),rgba(243,236,217,.38) 55%,rgba(243,236,217,.15));transition:opacity .9s,visibility .9s}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+#intro .card{text-align:center;max-width:520px;padding:30px 28px 24px;border-radius:22px;background:rgba(251,247,236,.88);border:1px solid var(--line);box-shadow:0 18px 60px rgba(38,48,44,.2)}
+#intro .mark{display:flex;align-items:center;justify-content:center;gap:16px}
+#intro h1{margin:0;font:74px/1 "Ma Shan Zheng","STKaiti","KaiTi",serif;letter-spacing:.04em}
+#intro .seal{width:58px;height:58px;font-size:24px;pointer-events:none}
+#intro .sub{margin:10px 0 0;letter-spacing:.42em;color:var(--jade);font-size:16px}
+#intro .lead{margin:16px auto 20px;max-width:30em;font-size:16px;color:var(--ink);line-height:1.75}
+#intro .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#intro .keys{margin:18px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:13px;color:var(--ink2)}
+#intro .keys b{font-weight:400;color:var(--ink)}
+@media (max-width:600px){
+  .title{display:none}
+  .seal{width:44px;height:44px;font-size:18px}
+  .hud{gap:8px}
+  #topbar{gap:0;padding:3px}
+  #topbar button{width:34px;height:40px}
+  #topbar .sep{display:none}
+  #topbar [data-act=sound]{display:none}
+  #viewctl{bottom:calc(208px + env(safe-area-inset-bottom))}
+  #brush{position:absolute;right:4px;bottom:calc(100% + 6px);margin:0}
+  #dock{position:fixed}
+  #viewctl button{width:40px;height:40px}
+  #viewctl [data-v=home]{display:none}
+  .tab{padding:6px 11px 5px;font-size:16px}
+  .tabrow{padding:0 6px}
+  .item{width:62px;height:74px}
+  .item img{width:46px;height:46px}
+  #toast{bottom:auto;top:calc(66px + env(safe-area-inset-top));font-size:14px}
+  #choose{top:calc(62px + env(safe-area-inset-top));padding:5px 5px 5px 14px;gap:6px}
+  body:has(#choose.on) #toast{top:calc(118px + env(safe-area-inset-top))}
+  #choose span{font-size:14.5px;margin-right:0}
+  #choose .btn{min-height:40px;padding:6px 13px;font-size:15px}
+  #intro h1{font-size:56px}
+  #intro .card{padding:24px 18px 18px}
+  .credit{display:none}
+}
+@media (max-width:400px){#topbar [data-act=life]{display:none}}
+@media (max-height:560px){#viewctl [data-v=home],#viewctl [data-v=zi],#viewctl [data-v=zo]{display:none}#viewctl{bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media (max-height:420px){#viewctl{display:none}}
+@media (max-height:720px) and (min-width:601px){#intro .card{padding:22px 24px 18px;max-width:460px}#intro h1{font-size:58px}#intro .lead{margin:12px auto 16px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){#intro,#toast,.item{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c" aria-label="小桃源造园画布"></canvas>
+
+  <div class="hud">
+    <button class="seal" id="sealBtn" data-act="menu" aria-label="菜单">桃源</button>
+    <div class="title"><h1>小桃源</h1><p>一方山水 · 自在营造</p></div>
+  </div>
+
+  <div id="topbar" class="panel" role="toolbar" aria-label="时令">
+    <button id="timeBtn" data-act="time" aria-label="时辰"></button>
+    <button id="seasonBtn" data-act="season" aria-label="季节">春</button>
+    <button id="wxBtn" data-act="weather" aria-label="天气" title="天气：晴 / 雨 / 雪 / 雾">晴</button>
+    <button data-act="life" aria-label="生灵"><svg viewBox="0 0 24 24"><path d="M3 11c3-3 6-3 9 0 3-3 6-3 9 0"/><path d="M8 16.5c1.6-1.3 2.7-1.3 4 0 1.3-1.3 2.4-1.3 4 0"/></svg></button>
+    <button data-act="music" class="off" aria-label="雅乐"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+    <button id="fsBtn" data-act="fullscreen" aria-label="全屏" title="全屏（F）"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button data-act="sound" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+    <span class="sep"></span>
+    <button data-act="regen" aria-label="换一座园子" title="换一座园子"><svg viewBox="0 0 24 24"><path d="M2 19l5.5-8 3.5 4.5 2.5-3.5 6.5 7z"/><path d="M15 3.5a4 4 0 016.5 2.2"/><path d="M21.6 2.6v3.2h-3.2"/></svg></button>
+    <button data-act="undo" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+    <button data-act="redo" aria-label="重做"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+  </div>
+
+  <div id="viewctl" class="panel" aria-label="视角">
+    <button data-v="hand" aria-label="拖动画面模式" title="拖动画面"><svg viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 013 0V12M11 11V5a1.5 1.5 0 013 0v6M14 11V6.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6 7-2.7 0-4.3-1.3-5.8-3.8L3.6 14.6a1.5 1.5 0 012.5-1.6L8 15"/></svg></button>
+    <button data-v="rl" aria-label="向左转"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 102.3-5.6"/><path d="M4 4v5h5"/></svg></button>
+    <button data-v="rr" aria-label="向右转"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+    <button data-v="zi" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-v="zo" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button data-v="home" aria-label="回到全景"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="choose" class="panel" role="dialog" aria-label="是否保留这座园子">
+    <span>这座园子，留下吗？</span>
+    <button class="btn" id="chooseSwap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.4-5.7"/><path d="M20 4v5h-5"/></svg>换一座</button>
+    <button class="btn primary" id="chooseKeep">就它了</button>
+  </div>
+
+  <div id="dock">
+    <div class="tabrow">
+      <div id="tabs" role="tablist"></div>
+      <div id="brush" class="panel" aria-label="笔刷大小">笔<button data-b="-1" aria-label="笔刷减小">−</button><b id="brushN">1</b><button data-b="1" aria-label="笔刷增大">+</button></div>
+    </div>
+    <div class="panel tray"><div id="items"></div></div>
+  </div>
+
+  <button id="flyExit" class="panel">退出游园</button>
+  <div class="credit">DEVELOPED by @赛博老爸</div>
+
+  <div id="menu">
+    <div class="sheet panel">
+      <button data-m="genesis">一键造园<small>重新生成一座桃源，带生长动画</small></button>
+      <button data-m="blank">空岛重来<small>只留一座小岛，从头落笔</small></button>
+      <button data-m="fly">乘舟游园<small>低空环岛漫游</small></button>
+      <button data-m="shot">留影<small>把此刻的园子存成一幅画</small></button>
+      <button data-m="help">玩法说明</button>
+    </div>
+  </div>
+
+  <div id="help" class="modal">
+    <div class="card panel">
+      <h2>造园之法</h2>
+      <dl>
+        <dt>营造</dt><dd>点按放置；拖动可连续铺设。民居相邻会连成街巷，在民居上再点能加盖楼层。院墙、栏杆自动转角相接，桥放在水上会自己找两岸。</dd>
+        <dt>地貌</dt><dd>堆山、挖池、平整、铺石径。挖到最低处就成水面，可以种荷、架桥、放小舟。</dd>
+        <dt>草木</dt><dd>桃、松、柳、竹、枫……笔刷调大能成片种植；再点一次会换个姿态。</dd>
+        <dt>天灾</dt><dd>天火、雷劈、地动。房屋会化为废墟冒烟，过一阵乡民搭起竹架，把它原样重建。</dd>
+        <dt>工具</dt><dd>「生长」让园子自己长出来；「造园」一键生成；「游园」低空环游；「留影」存一幅画。</dd>
+        <dt>时令</dt><dd>右上角切换昼 / 暮 / 夜、春夏秋冬和天气（晴 / 雨 / 雪 / 雾）：入夜灯笼亮起；下雨乡民撑伞、水面泛起雨圈；下雪会慢慢积起来；起雾时云气漫过园子。</dd>
+        <dt>操作</dt><dd>电脑：左键营造；右键拖动画面（或按住空格用左键拖）；中键拖动 / Q、E 旋转；滚轮缩放。触控板：双指滑动平移，双指捏合缩放。Ctrl+Z 撤销。手机：单指营造，双指拖动、捏合、旋转；点右侧手形按钮后，单指就只拖动画面。</dd>
+      </dl>
+      <button class="btn primary" id="helpClose">知道了</button>
+    </div>
+  </div>
+
+  <div id="shot" class="modal">
+    <div class="card panel">
+      <h2>留影</h2>
+      <img id="shotImg" alt="园子截图">
+      <p style="margin:0 0 12px;color:var(--ink2);font-size:14px">长按图片（手机）或右键「图片另存为」即可保存。</p>
+      <button class="btn primary" id="shotClose">收起</button>
+    </div>
+  </div>
+
+  <div id="intro">
+    <div class="card">
+      <div class="mark"><h1>小桃源</h1><span class="seal">造园</span></div>
+      <p class="sub">一方山水 · 自在营造</p>
+      <p class="lead">堆山挖池，筑亭起屋，种桃栽竹，架桥泊舟。也可以召来天火——乡民们会把家园一砖一瓦重建起来。</p>
+      <div class="row">
+        <button class="btn primary" id="enter">入园</button>
+      </div>
+      <div class="keys"><span><b>点按</b> 营造</span><span><b>右键 / 双指</b> 拖动画面</span><span><b>滚轮 / 捏合</b> 缩放</span><span><b>Q E / 中键</b> 旋转</span></div>
+    </div>
+  </div>
+</div>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>
